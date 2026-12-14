@@ -20,7 +20,7 @@ class AppDeviceStats extends BaseWidget
 
         return [
             Stat::make('Phones with the app', $total)
-                ->description($notLoggedIn ? "$notLoggedIn not logged in yet" : 'All logged in')
+                ->description(! $total ? 'No phone has opened the app yet' : ($notLoggedIn ? "$notLoggedIn not logged in yet" : 'All logged in'))
                 ->descriptionIcon('heroicon-m-device-phone-mobile')->color('primary'),
             Stat::make('Employees using the app', "$onApp / $employees")
                 ->description(max(0, $employees - $onApp).' employees have not logged in on a phone')

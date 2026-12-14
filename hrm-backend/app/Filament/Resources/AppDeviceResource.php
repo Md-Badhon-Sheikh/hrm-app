@@ -40,7 +40,7 @@ class AppDeviceResource extends Resource
         $active = now()->subDays(AppDevice::ACTIVE_DAYS);
 
         return $table
-            ->modifyQueryUsing(fn (Builder $q) => $q->with('user'))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with('user'))
             ->columns([
                 Tables\Columns\TextColumn::make('phone')->label('Phone')
                     ->getStateUsing(fn (AppDevice $r) => $r->phone)
@@ -65,11 +65,11 @@ class AppDeviceResource extends Resource
             ->filters([
                 Tables\Filters\TernaryFilter::make('logged_in')->label('Employee logged in')
                     ->queries(
-                        true: fn (Builder $q) => $q->whereNotNull('user_id'),
-                        false: fn (Builder $q) => $q->whereNull('user_id'),
+                        true: fn (Builder $query) => $query->whereNotNull('user_id'),
+                        false: fn (Builder $query) => $query->whereNull('user_id'),
                     ),
                 Tables\Filters\Filter::make('active')->label('Active in last '.AppDevice::ACTIVE_DAYS.' days')
-                    ->query(fn (Builder $q) => $q->where('last_seen_at', '>=', $active)),
+                    ->query(fn (Builder $query) => $query->where('last_seen_at', '>=', $active)),
                 Tables\Filters\SelectFilter::make('user_id')->label('Employee')
                     ->relationship('user', 'name')->searchable()->preload(),
             ])
