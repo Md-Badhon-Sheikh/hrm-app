@@ -28,7 +28,9 @@ class ManageAppNotifications extends ManageRecords
                     }
                     $n = 0;
                     $q->each(function ($u) use ($data, &$n) {
-                        \App\Support\Notifier::send($u, $data['title'], $data['body'], 'notice', auth()->id());
+                        // "general": a message, not a notice, so tapping it in the app
+                        // doesn't open the (unrelated) notice list.
+                        \App\Support\Notifier::send($u, $data['title'], $data['body'], 'general', auth()->id());
                         $n++;
                     });
                     \Filament\Notifications\Notification::make()->title("Sent to $n employees")->success()->send();

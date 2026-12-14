@@ -48,6 +48,7 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
     public function manager() { return $this->belongsTo(User::class, 'manager_id'); }
     public function team() { return $this->hasMany(User::class, 'manager_id'); }
     public function attendances() { return $this->hasMany(Attendance::class); }
+    public function appDevices() { return $this->hasMany(AppDevice::class); }
     public function appreciations() { return $this->hasMany(Appreciation::class)->latest(); }
 
     /** Absolute avatar URL (falls back to a generated placeholder). */

@@ -25,6 +25,8 @@ Route::post('login', [AuthController::class, 'login'])->middleware('throttle:aut
 Route::post('check-token', [AuthController::class, 'checkToken']);
 Route::post('reset-password', [AuthController::class, 'sendResetCode'])->middleware('throttle:auth');
 Route::post('change-password', [AuthController::class, 'resetPassword'])->middleware('throttle:auth');
+// Install counter: works before login too (links the employee when a token is sent).
+Route::post('app/device', [AppController::class, 'device'])->middleware('throttle:device');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('logout', [AuthController::class, 'logout']);

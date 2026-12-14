@@ -3,12 +3,14 @@
 namespace App\Filament\Pages;
 
 use App\Models\Setting;
+use App\Support\NotificationSound;
 use Filament\Forms;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Forms\Form;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Illuminate\Support\HtmlString;
 
 class Settings extends Page implements HasForms
 {
@@ -37,6 +39,7 @@ class Settings extends Page implements HasForms
         }
         $values['weekends'] = array_filter(explode(',', $values['weekends'] ?? 'Friday'));
         $values['hidden_menus'] = array_filter(explode(',', $values['hidden_menus'] ?? ''));
+        $values['notification_sound'] = NotificationSound::current();
         $this->form->fill($values);
     }
 
@@ -67,6 +70,19 @@ class Settings extends Page implements HasForms
                 Forms\Components\Toggle::make('ip_restriction')->label('Office IP only')->inline(false)->live(),
                 Forms\Components\TextInput::make('allowed_ips')->label('Allowed IPs (comma separated)')->visible(fn (Forms\Get $get) => $get('ip_restriction')),
             ]),
+            Forms\Components\Section::make('Notifications')->columns(3)
+                ->description('Sound the mobile app plays for every notification (notice, task, leave, meeting …).')
+                ->schema([
+                    Forms\Components\Select::make('notification_sound')->label('Notification sound')
+                        ->options(NotificationSound::OPTIONS)->default(NotificationSound::DEFAULT)
+                        ->selectablePlaceholder(false)->live(),
+                    Forms\Components\Placeholder::make('notification_sound_preview')->label('Listen')
+                        ->content(fn (Forms\Get $get) => NotificationSound::hasFile($get('notification_sound'))
+                            ? new HtmlString('<audio controls preload="none" style="height:36px;max-width:100%" src="'.e(asset('sounds/'.$get('notification_sound').'.mp3')).'"></audio>')
+                            : ($get('notification_sound') === 'silent' ? 'No sound, the notification still shows.' : "Uses the sound set on each phone.")),
+                    Forms\Components\Placeholder::make('notification_sound_note')->label('')
+                        ->content('Phones pick up a new sound the next time the app is opened.'),
+                ]),
             Forms\Components\Section::make('Mobile app')->columns(3)->schema([
                 Forms\Components\TextInput::make('app_sync_time')->label('Live tracking sync')->numeric()->suffix('min'),
                 Forms\Components\TextInput::make('live_data_store_time')->label('Live location save')->numeric()->suffix('min'),

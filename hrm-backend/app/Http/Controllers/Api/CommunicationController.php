@@ -8,6 +8,7 @@ use App\Models\SupportTicket;
 use App\Models\User;
 use App\Support\Files;
 use App\Support\Notifier;
+use App\Support\NotificationSound;
 use App\Support\Status;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -159,10 +160,13 @@ class CommunicationController extends ApiController
                 'image' => $n->image ?: ($n->sender?->avatarUrl() ?? ''),
                 'date' => $n->created_at->diffForHumans(),
                 'slag' => (string) $n->slug,
+                'ref_id' => $n->ref_id ? (int) $n->ref_id : null,
                 'is_read' => (bool) $n->read_at,
             ]);
 
-        return $this->ok(['notifications' => $items], 'Notifications');
+        // The app polls this list to ring for new notifications, so it also
+        // gets the sound chosen in admin settings here.
+        return $this->ok(['notifications' => $items, 'sound' => NotificationSound::current()], 'Notifications');
     }
 
     /** GET /user/read-notification?notification_id= */

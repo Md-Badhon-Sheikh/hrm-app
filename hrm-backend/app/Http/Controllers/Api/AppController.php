@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Models\AppDevice;
 use App\Models\Appointment;
 use App\Models\Attendance;
 use App\Models\BreakTime;
@@ -257,6 +258,36 @@ class AppController extends ApiController
         ];
 
         return $this->ok(['today' => $today, 'current_month' => $currentMonth], 'Statistics');
+    }
+
+    /**
+     * POST /app/device {install_id, platform, brand, model, os_version, app_version}
+     * Public. Called each time the app opens; counts installs for
+     * Admin → Employees → App devices. A valid Bearer token links the employee.
+     */
+    public function device(Request $request)
+    {
+        $data = $request->validate([
+            'install_id' => ['required', 'string', 'min:16', 'max:64', 'regex:/^[A-Za-z0-9\-]+$/'],
+            'platform' => 'nullable|string|max:20',
+            'brand' => 'nullable|string|max:60',
+            'model' => 'nullable|string|max:100',
+            'os_version' => 'nullable|string|max:40',
+            'app_version' => 'nullable|string|max:40',
+        ]);
+
+        $user = auth('sanctum')->user();
+        $device = AppDevice::firstOrNew(['install_id' => $data['install_id']]);
+        $device->fill(collect($data)->except('install_id')->filter(fn ($v) => $v !== null)->all());
+        if ($user) {
+            $device->user_id = $user->id;
+        }
+        $device->ip = $request->ip();
+        $device->first_seen_at ??= now();
+        $device->last_seen_at = now();
+        $device->save();
+
+        return $this->ok(null, 'Device saved');
     }
 
     /** POST /upcoming-events/get-list — holidays & events. */

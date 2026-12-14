@@ -24,16 +24,22 @@ class Notifier
             return;
         }
 
-        AppNotification::create([
+        $n = AppNotification::create([
             'user_id' => $user->id,
             'sender_id' => $senderId,
             'title' => $title,
             'body' => $body,
             'slug' => $slug,
+            'ref_id' => $refId,
         ]);
 
         if ($user->firebase_token) {
-            self::push($user->firebase_token, $title, $body, ['type' => $slug, 'id' => (string) ($refId ?? ''), 'url' => '']);
+            self::push($user->firebase_token, $title, $body, [
+                'type' => $slug,
+                'id' => (string) ($refId ?? ''),
+                'notification_id' => (string) $n->id,
+                'url' => '',
+            ]);
         }
     }
 
@@ -72,11 +78,20 @@ class Notifier
                 ])->json('access_token');
             });
 
+            // Play the sound chosen in admin settings: the app has made one
+            // Android channel per sound, the channel decides what is played.
+            $sound = NotificationSound::current();
+            $android = ['channel_id' => NotificationSound::channel($sound)];
+            if ($sound !== 'silent') {
+                $android['sound'] = $sound === 'default' ? 'default' : $sound;
+            }
+
             Http::withToken($accessToken)->post("https://fcm.googleapis.com/v1/projects/{$sa['project_id']}/messages:send", [
                 'message' => [
                     'token' => $token,
                     'notification' => ['title' => $title, 'body' => $body],
-                    'data' => array_map('strval', $data + ['title' => $title, 'body' => $body, 'image' => '']),
+                    'data' => array_map('strval', $data + ['title' => $title, 'body' => $body, 'image' => '', 'sound' => $sound]),
+                    'android' => ['priority' => 'high', 'notification' => $android],
                 ],
             ]);
         } catch (\Throwable $e) {

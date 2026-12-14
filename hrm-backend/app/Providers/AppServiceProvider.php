@@ -27,5 +27,6 @@ class AppServiceProvider extends ServiceProvider
         // Per-route, per-IP limits for the public auth endpoints.
         RateLimiter::for('auth', fn (Request $r) => Limit::perMinute(10)->by($r->ip().'|'.$r->path().'|'.$r->input('email')));
         RateLimiter::for('api', fn (Request $r) => Limit::perMinute(120)->by($r->user()?->id ?: $r->ip()));
+        RateLimiter::for('device', fn (Request $r) => Limit::perMinute(20)->by($r->ip()));
     }
 }
